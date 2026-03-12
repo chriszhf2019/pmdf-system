@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PMDF 管理系统 - 测试页面</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+                'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+                sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            background: #f0f2f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        .status-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .status-card h2 {
+            font-size: 20px;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        .status-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .status-item:last-child {
+            border-bottom: none;
+        }
+        .status-icon {
+            width: 20px;
+            height: 20px;
+            margin-right: 10px;
+            border-radius: 50%;
+        }
+        .status-icon.success {
+            background: #52c41a;
+        }
+        .status-icon.error {
+            background: #f5222d;
+        }
+        .status-icon.warning {
+            background: #faad14;
+        }
+        .status-text {
+            flex: 1;
+        }
+        .status-url {
+            color: #1890ff;
+            text-decoration: none;
+            font-size: 14px;
+        }
+        .status-url:hover {
+            text-decoration: underline;
+        }
+        .test-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .test-section h2 {
+            font-size: 20px;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        .test-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .test-item:last-child {
+            border-bottom: none;
+        }
+        .test-checkbox {
+            width: 20px;
+            height: 20px;
+            margin-right: 10px;
+            border: 2px solid #d9d9d9;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .test-checkbox.checked {
+            background: #1890ff;
+            border-color: #1890ff;
+        }
+        .test-checkbox.checked::after {
+            content: '✓';
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+        .test-text {
+            flex: 1;
+        }
+        .button {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #1890ff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            text-decoration: none;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        .button:hover {
+            background: #40a9ff;
+        }
+        .button.secondary {
+            background: #52c41a;
+        }
+        .button.secondary:hover {
+            background: #73d13d;
+        }
+        .button.warning {
+            background: #faad14;
+        }
+        .button.warning:hover {
+            background: #ffc53d;
+        }
+        .info-box {
+            background: #e6f7ff;
+            border: 1px solid #91d5ff;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+        .info-box h3 {
+            color: #0050b3;
+            margin-bottom: 10px;
+        }
+        .info-box p {
+            color: #0050b3;
+            line-height: 1.6;
+        }
+        .info-box code {
+            background: #f5f5f5;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎉 PMDF 管理系统</h1>
+            <p>厂商对渠道市场活动的全生命周期管理系统</p>
+        </div>
+
+        <div class="info-box">
+            <h3>📌 当前状态</h3>
+            <p>
+                ✅ <strong>后端服务</strong>: 已启动并运行在 <code>http://localhost:5000</code><br>
+                ✅ <strong>前端应用</strong>: 已启动并运行在 <code>http://localhost:3000</code><br>
+                ❌ <strong>MongoDB</strong>: 未运行（需要启动才能使用完整功能）
+            </p>
+        </div>
+
+        <div class="status-card">
+            <h2>🖥️ 服务状态</h2>
+            <div class="status-item">
+                <div class="status-icon success"></div>
+                <div class="status-text">
+                    <strong>后端 API</strong>
+                    <a href="http://localhost:5000" class="status-url" target="_blank">http://localhost:5000</a>
+                </div>
+            </div>
+            <div class="status-item">
+                <div class="status-icon success"></div>
+                <div class="status-text">
+                    <strong>前端应用</strong>
+                    <a href="http://localhost:3000" class="status-url" target="_blank">http://localhost:3000</a>
+                </div>
+            </div>
+            <div class="status-item">
+                <div class="status-icon error"></div>
+                <div class="status-text">
+                    <strong>MongoDB</strong>
+                    <span style="color: #f5222d;">未运行 (localhost:27017)</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h2>🚀 快速操作</h2>
+            <div>
+                <a href="http://localhost:3000" class="button" target="_blank">打开前端应用</a>
+                <a href="http://localhost:5000" class="button secondary" target="_blank">打开后端 API</a>
+                <a href="TESTING.md" class="button warning" target="_blank">查看测试指南</a>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h2>🧪 测试账号</h2>
+            <div class="status-item">
+                <div class="status-icon success"></div>
+                <div class="status-text">
+                    <strong>市场部经理</strong>: admin / admin123
+                </div>
+            </div>
+            <div class="status-item">
+                <div class="status-icon success"></div>
+                <div class="status-text">
+                    <strong>渠道经理</strong>: channel_manager / manager123
+                </div>
+            </div>
+            <div class="status-item">
+                <div class="status-icon success"></div>
+                <div class="status-text">
+                    <strong>渠道商</strong>: partner1 / partner123
+                </div>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h2>✅ 功能测试清单</h2>
+            <div class="test-item">
+                <div class="test-checkbox" onclick="this.classList.toggle('checked')"></div>
+                <div class="test-text">用户登录功能</div>
+            </div>
+            <div class="test-item">
+                <div class="test-checkbox" onclick="this.classList.toggle('checked')"></div>
+                <div class="test-text">仪表盘数据显示</div>
+            </div>
+            <div class="test-item">
+                <div class="test-checkbox" onclick="this.classList.toggle('checked')"></div>
+                <div class="test-text">活动计划管理</div>
+            </div>
+            <div class="test-item">
+                <div class="test-checkbox" onclick="this.classList.toggle('checked')"></div>
+                <div class="test-text">活动执行管理</div>
+            </div>
+            <div class="test-item">
+                <div class="test-checkbox" onclick="this.classList.toggle('checked')"></div>
+                <div class="test-text">活动反馈管理</div>
+            </div>
+            <div class="test-item">
+                <div class="test-checkbox" onclick="this.classList.toggle('checked')"></div>
+                <div class="test-text">商机跟进管理</div>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h2>📚 相关文档</h2>
+            <div>
+                <a href="README.md" class="button" target="_blank">README.md</a>
+                <a href="QUICKSTART.md" class="button" target="_blank">QUICKSTART.md</a>
+                <a href="TESTING.md" class="button" target="_blank">TESTING.md</a>
+                <a href="PROJECT_STRUCTURE.md" class="button" target="_blank">PROJECT_STRUCTURE.md</a>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h2>💡 启动 MongoDB</h2>
+            <p style="margin-bottom: 15px; color: #666;">选择以下方式之一启动 MongoDB：</p>
+            <div style="background: #f5f5f5; padding: 15px; border-radius: 4px; font-family: 'Courier New', monospace; font-size: 14px; line-height: 1.8;">
+                <strong>方式 1 - Homebrew (macOS):</strong><br>
+                brew install mongodb-community<br>
+                brew services start mongodb-community<br><br>
+                <strong>方式 2 - Docker:</strong><br>
+                docker run -d -p 27017:27017 --name mongodb mongo:latest<br><br>
+                <strong>方式 3 - MongoDB Atlas (免费云数据库):</strong><br>
+                访问 https://www.mongodb.com/cloud/atlas 创建免费集群
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 检查服务状态
+        async function checkService(url) {
+            try {
+                const response = await fetch(url);
+                return response.ok;
+            } catch (error) {
+                return false;
+            }
+        }
+
+        // 页面加载时检查服务状态
+        window.addEventListener('load', async () => {
+            const backendStatus = await checkService('http://localhost:5000');
+            const frontendStatus = await checkService('http://localhost:3000');
+
+            console.log('Backend status:', backendStatus ? '✅ Running' : '❌ Not running');
+            console.log('Frontend status:', frontendStatus ? '✅ Running' : '❌ Not running');
+        });
+    </script>
+</body>
+</html>

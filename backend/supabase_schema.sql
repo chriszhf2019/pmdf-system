@@ -1,0 +1,182 @@
+-- PMDF 系统数据库表结构 - Supabase (PostgreSQL)
+
+-- 创建用户表
+CREATE TABLE IF NOT EXISTS users (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  username VARCHAR(50) UNIQUE NOT NULL,
+  password VARCHAR(255) NOT NULL,
+  email VARCHAR(100) UNIQUE NOT NULL,
+  name VARCHAR(100) NOT NULL,
+  phone VARCHAR(20),
+  role VARCHAR(50) NOT NULL CHECK (role IN ('MARKETING_MANAGER', 'CHANNEL_MANAGER', 'CHANNEL_PARTNER')),
+  department VARCHAR(100),
+  region VARCHAR(100),
+  is_active BOOLEAN DEFAULT true,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_users_username ON users(username);
+CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
+CREATE INDEX IF NOT EXISTS idx_users_role ON users(role);
+
+-- 创建年度规划表
+CREATE TABLE IF NOT EXISTS annual_plans (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  year INTEGER NOT NULL UNIQUE,
+  total_budget DECIMAL(15,2) NOT NULL,
+  market_goals TEXT[],
+  strategic_direction TEXT NOT NULL,
+  created_by UUID REFERENCES users(id) ON DELETE SET NULL,
+  status VARCHAR(20) DEFAULT 'DRAFT' CHECK (status IN ('DRAFT', 'APPROVED', 'ACTIVE', 'COMPLETED')),
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_annual_plans_year ON annual_plans(year);
+CREATE INDEX IF NOT EXISTS idx_annual_plans_status ON annual_plans(status);
+
+-- 创建季度规划表
+CREATE TABLE IF NOT EXISTS quarterly_plans (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  annual_plan_id UUID REFERENCES annual_plans(id) ON DELETE SET NULL,
+  year INTEGER NOT NULL,
+  quarter INTEGER NOT NULL CHECK (quarter BETWEEN 1 AND 4),
+  total_budget DECIMAL(15,2) NOT NULL,
+  monthly_budgets JSONB DEFAULT '[]'::jsonb,
+  regional_budgets JSONB DEFAULT '[]'::jsonb,
+  product_budgets JSONB DEFAULT '[]'::jsonb,
+  created_by UUID REFERENCES users(id) ON DELETE SET NULL,
+  status VARCHAR(20) DEFAULT 'DRAFT' CHECK (status IN ('DRAFT', 'APPROVED', 'ACTIVE', 'COMPLETED')),
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  CONSTRAINT unique_year_quarter UNIQUE(year, quarter)
+);
+
+CREATE INDEX IF NOT EXISTS idx_quarterly_plans_year_quarter ON quarterly_plans(year, quarter);
+CREATE INDEX IF NOT EXISTS idx_quarterly_plans_status ON quarterly_plans(status);
+
+-- 创建市场活动表
+CREATE TABLE IF NOT EXISTS market_activities (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name VARCHAR(200) NOT NULL,
+  type VARCHAR(100) NOT NULL,
+  description TEXT NOT NULL,
+  quarterly_plan_id UUID REFERENCES quarterly_plans(id) ON DELETE SET NULL,
+  year INTEGER NOT NULL,
+  quarter INTEGER NOT NULL CHECK (quarter BETWEEN 1 AND 4),
+  region VARCHAR(100) NOT NULL,
+  product VARCHAR(100),
+  budget DECIMAL(15,2) NOT NULL,
+  planned_start_date TIMESTAMP WITH TIME ZONE NOT NULL,
+  planned_end_date TIMESTAMP WITH TIME ZONE NOT NULL,
+  actual_start_date TIMESTAMP WITH TIME ZONE,
+  actual_end_date TIMESTAMP WITH TIME ZONE,
+  location VARCHAR(200),
+  assigned_channel_partner UUID REFERENCES users(id) ON DELETE SET NULL,
+  applicant_channel_partner UUID REFERENCES users(id) ON DELETE SET NULL,
+  status VARCHAR(20) DEFAULT 'PLANNING' CHECK (status IN ('PLANNING', 'PENDING_APPROVAL', 'APPROVED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED')),
+  approval_status VARCHAR(20) CHECK (approval_status IN ('PENDING', 'APPROVED', 'REJECTED')),
+  approved_by UUID REFERENCES users(id) ON DELETE SET NULL,
+  approved_at TIMESTAMP WITH TIME ZONE,
+  rejection_reason TEXT,
+  created_by UUID REFERENCES users(id) ON DELETE SET NULL,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_market_activities_year_quarter ON market_activities(year, quarter);
+CREATE INDEX IF NOT EXISTS idx_market_activities_status ON market_activities(status);
+CREATE INDEX IF NOT EXISTS idx_market_activities_quarterly_plan_id ON market_activities(quarterly_plan_id);
+
+-- 创建活动文档表
+CREATE TABLE IF NOT EXISTS activity_documents (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  activity_id UUID REFERENCES market_activities(id) ON DELETE CASCADE,
+  document_type VARCHAR(20) NOT NULL CHECK (document_type IN ('PLAN', 'PROPOSAL', 'EXECUTION', 'FEEDBACK', 'ATTACHMENT')),
+  file_name VARCHAR(255) NOT NULL,
+  file_url VARCHAR(500) NOT NULL,
+  file_size BIGINT NOT NULL,
+  uploaded_by UUID REFERENCES users(id) ON DELETE SET NULL,
+  description TEXT,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_activity_documents_activity_id ON activity_documents(activity_id);
+
+-- 创建活动执行表
+CREATE TABLE IF NOT EXISTS activity_executions (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  activity_id UUID REFERENCES market_activities(id) ON DELETE CASCADE,
+  execution_details TEXT NOT NULL,
+  actual_start_date TIMESTAMP WITH TIME ZONE NOT NULL,
+  actual_end_date TIMESTAMP WITH TIME ZONE NOT NULL,
+  actual_budget DECIMAL(15,2) NOT NULL,
+  attendee_count INTEGER NOT NULL,
+  key_highlights TEXT[],
+  challenges TEXT[],
+  created_by UUID REFERENCES users(id) ON DELETE SET NULL,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_activity_executions_activity_id ON activity_executions(activity_id);
+
+-- 创建商机表
+CREATE TABLE IF NOT EXISTS leads (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  activity_id UUID REFERENCES market_activities(id) ON DELETE SET NULL,
+  customer_name VARCHAR(100) NOT NULL,
+  company_name VARCHAR(200) NOT NULL,
+  contact_person VARCHAR(100) NOT NULL,
+  phone VARCHAR(20) NOT NULL,
+  email VARCHAR(100) NOT NULL,
+  position VARCHAR(100),
+  industry VARCHAR(100),
+  region VARCHAR(100),
+  estimated_value DECIMAL(15,2) NOT NULL,
+  probability INTEGER NOT NULL CHECK (probability BETWEEN 0 AND 100),
+  stage VARCHAR(20) DEFAULT 'NEW' CHECK (stage IN ('NEW', 'QUALIFIED', 'PROPOSAL', 'NEGOTIATION', 'WON', 'LOST')),
+  priority VARCHAR(20) DEFAULT 'MEDIUM' CHECK (priority IN ('LOW', 'MEDIUM', 'HIGH', 'URGENT')),
+  source VARCHAR(100) NOT NULL,
+  notes TEXT,
+  assigned_to UUID REFERENCES users(id) ON DELETE SET NULL,
+  created_by UUID REFERENCES users(id) ON DELETE SET NULL,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_leads_activity_id ON leads(activity_id);
+CREATE INDEX IF NOT EXISTS idx_leads_stage ON leads(stage);
+CREATE INDEX IF NOT EXISTS idx_leads_priority ON leads(priority);
+
+-- 创建商机跟进表
+CREATE TABLE IF NOT EXISTS lead_follow_ups (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  lead_id UUID REFERENCES leads(id) ON DELETE CASCADE,
+  follow_up_date TIMESTAMP WITH TIME ZONE NOT NULL,
+  follow_up_type VARCHAR(20) NOT NULL CHECK (follow_up_type IN ('CALL', 'EMAIL', 'MEETING', 'VISIT', 'OTHER')),
+  notes TEXT NOT NULL,
+  outcome VARCHAR(500),
+  next_action VARCHAR(500),
+  next_follow_up_date TIMESTAMP WITH TIME ZONE,
+  stage_change JSONB,
+  probability_change JSONB,
+  created_by UUID REFERENCES users(id) ON DELETE SET NULL,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_lead_follow_ups_lead_id ON lead_follow_ups(lead_id);
+
+-- 创建文件上传存储表（使用 Supabase Storage）
+CREATE TABLE IF NOT EXISTS file_uploads (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  file_name VARCHAR(255) NOT NULL,
+  file_path VARCHAR(500) NOT NULL,
+  file_size BIGINT NOT NULL,
+  mime_type VARCHAR(100),
+  uploaded_by UUID REFERENCES users(id) ON DELETE SET NULL,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_file_uploads_uploaded_by ON file_uploads(uploaded_by);
