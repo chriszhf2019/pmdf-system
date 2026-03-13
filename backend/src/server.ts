@@ -10,7 +10,7 @@ import { connectDB } from './config/database';
 import { securityMiddleware } from './middleware/security';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
 import { httpLogger } from './middleware/httpLogger';
-import { csrfProtection, attachCsrfToken } from './middleware/csrf';
+import { csrfProtection, attachCsrfToken, generateSessionSecret } from './middleware/csrf';
 import { specs } from './config/swagger';
 import swaggerUi from 'swagger-ui-express';
 import authRoutes from './routes/authRoutes';

@@ -1,7 +1,8 @@
-import { Request, Response } from 'express';
+import { Response } from 'express';
 import { supabase } from '../config/supabase';
+import { AuthRequest } from '../middleware/auth';
 
-export const createAnnualPlan = async (req: Request, res: Response): Promise<void> => {
+export const createAnnualPlan = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const { year, totalBudget, marketGoals, strategicDirection } = req.body;
 

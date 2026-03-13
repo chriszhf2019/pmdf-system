@@ -1,5 +1,12 @@
 import { Request, Response, NextFunction } from 'express';
 import crypto from 'crypto';
+import session from 'express-session';
+
+declare module 'express-session' {
+  interface SessionData {
+    csrfToken?: string;
+  }
+}
 
 declare global {
   namespace Express {
@@ -27,7 +34,9 @@ export const csrfProtection = (req: Request, res: Response, next: NextFunction) 
 
   if (!sessionToken) {
     const newToken = generateToken();
-    req.session = { ...req.session, csrfToken: newToken };
+    if (req.session) {
+      req.session.csrfToken = newToken;
+    }
     res.setHeader('X-CSRF-Token', newToken);
     return next();
   }
@@ -44,7 +53,9 @@ export const csrfProtection = (req: Request, res: Response, next: NextFunction) 
 
 export const attachCsrfToken = (req: Request, res: Response, next: NextFunction) => {
   const token = generateToken();
-  req.session = { ...req.session, csrfToken: token };
+  if (req.session) {
+    req.session.csrfToken = token;
+  }
   res.setHeader('X-CSRF-Token', token);
   next();
 };

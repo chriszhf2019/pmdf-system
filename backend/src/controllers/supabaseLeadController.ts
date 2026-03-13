@@ -1,7 +1,8 @@
-import { Request, Response } from 'express';
+import { Response } from 'express';
 import { supabase } from '../config/supabase';
+import { AuthRequest } from '../middleware/auth';
 
-export const createLead = async (req: Request, res: Response): Promise<void> => {
+export const createLead = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const { activityId, customerName, companyName, contactPerson, phone, email, position, industry, region, estimatedValue, probability, stage, priority, source, notes, assignedTo } = req.body;
 
@@ -41,7 +42,7 @@ export const createLead = async (req: Request, res: Response): Promise<void> => 
   }
 };
 
-export const getLeads = async (req: Request, res: Response): Promise<void> => {
+export const getLeads = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const { activityId, stage, priority, assignedTo } = req.query;
     
@@ -77,7 +78,7 @@ export const getLeads = async (req: Request, res: Response): Promise<void> => {
   }
 };
 
-export const getLeadById = async (req: Request, res: Response): Promise<void> => {
+export const getLeadById = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const { id } = req.params;
 
@@ -99,7 +100,7 @@ export const getLeadById = async (req: Request, res: Response): Promise<void> =>
   }
 };
 
-export const updateLead = async (req: Request, res: Response): Promise<void> => {
+export const updateLead = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const { id } = req.params;
     const updates = req.body;
@@ -123,7 +124,7 @@ export const updateLead = async (req: Request, res: Response): Promise<void> => 
   }
 };
 
-export const deleteLead = async (req: Request, res: Response): Promise<void> => {
+export const deleteLead = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const { id } = req.params;
 
@@ -144,7 +145,7 @@ export const deleteLead = async (req: Request, res: Response): Promise<void> => 
   }
 };
 
-export const createFollowUp = async (req: Request, res: Response): Promise<void> => {
+export const createFollowUp = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const { leadId, followUpDate, followUpType, notes, outcome, nextAction, nextFollowUpDate, stageChange, probabilityChange } = req.body;
 
@@ -177,7 +178,7 @@ export const createFollowUp = async (req: Request, res: Response): Promise<void>
   }
 };
 
-export const getFollowUps = async (req: Request, res: Response): Promise<void> => {
+export const getFollowUps = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const { leadId } = req.query;
     
@@ -201,7 +202,7 @@ export const getFollowUps = async (req: Request, res: Response): Promise<void> =
   }
 };
 
-export const getLeadAnalytics = async (req: Request, res: Response): Promise<void> => {
+export const getLeadAnalytics = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const currentYear = new Date().getFullYear();
 
@@ -209,6 +210,17 @@ export const getLeadAnalytics = async (req: Request, res: Response): Promise<voi
       .from('leads')
       .select('*')
       .gte('created_at', new Date(currentYear, 0, 1).toISOString());
+
+    if (!leads || leads.length === 0) {
+      res.json({
+        stageStats: { NEW: 0, QUALIFIED: 0, PROPOSAL: 0, NEGOTIATION: 0, WON: 0, LOST: 0 },
+        priorityStats: { LOW: 0, MEDIUM: 0, HIGH: 0, URGENT: 0 },
+        totalValue: 0,
+        wonValue: 0,
+        conversionRate: '0.00',
+      });
+      return;
+    }
 
     const stageStats = {
       NEW: leads.filter(l => l.stage === 'NEW').length,

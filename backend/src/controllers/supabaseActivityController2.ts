@@ -1,7 +1,8 @@
-import { Request, Response } from 'express';
+import { Response } from 'express';
 import { supabase } from '../config/supabase';
+import { AuthRequest } from '../middleware/auth';
 
-export const createQuarterlyPlan = async (req: Request, res: Response): Promise<void> => {
+export const createQuarterlyPlan = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const { annualPlanId, year, quarter, totalBudget, monthlyBudgets, regionalBudgets, productBudgets } = req.body;
 
@@ -32,7 +33,7 @@ export const createQuarterlyPlan = async (req: Request, res: Response): Promise<
   }
 };
 
-export const getQuarterlyPlans = async (req: Request, res: Response): Promise<void> => {
+export const getQuarterlyPlans = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const { year } = req.query;
     
@@ -56,7 +57,7 @@ export const getQuarterlyPlans = async (req: Request, res: Response): Promise<vo
   }
 };
 
-export const createActivity = async (req: Request, res: Response): Promise<void> => {
+export const createActivity = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const { name, type, description, quarterlyPlanId, year, quarter, region, product, budget, plannedStartDate, plannedEndDate, location } = req.body;
 
@@ -93,7 +94,7 @@ export const createActivity = async (req: Request, res: Response): Promise<void>
   }
 };
 
-export const getActivities = async (req: Request, res: Response): Promise<void> => {
+export const getActivities = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const { year, quarter, status } = req.query;
     
@@ -125,7 +126,7 @@ export const getActivities = async (req: Request, res: Response): Promise<void> 
   }
 };
 
-export const updateActivity = async (req: Request, res: Response): Promise<void> => {
+export const updateActivity = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const { id } = req.params;
     const updates = req.body;
@@ -149,7 +150,7 @@ export const updateActivity = async (req: Request, res: Response): Promise<void>
   }
 };
 
-export const assignChannelPartner = async (req: Request, res: Response): Promise<void> => {
+export const assignChannelPartner = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const { id } = req.params;
     const { channelPartnerId } = req.body;
@@ -173,7 +174,7 @@ export const assignChannelPartner = async (req: Request, res: Response): Promise
   }
 };
 
-export const submitActivityApplication = async (req: Request, res: Response): Promise<void> => {
+export const submitActivityApplication = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const { id } = req.params;
 
@@ -200,7 +201,7 @@ export const submitActivityApplication = async (req: Request, res: Response): Pr
   }
 };
 
-export const approveActivity = async (req: Request, res: Response): Promise<void> => {
+export const approveActivity = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const { id } = req.params;
     const { approved, rejectionReason } = req.body;
@@ -230,7 +231,7 @@ export const approveActivity = async (req: Request, res: Response): Promise<void
   }
 };
 
-export const startActivity = async (req: Request, res: Response): Promise<void> => {
+export const startActivity = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const { id } = req.params;
     const { actualStartDate, actualEndDate, location } = req.body;
@@ -259,7 +260,7 @@ export const startActivity = async (req: Request, res: Response): Promise<void> 
   }
 };
 
-export const completeActivity = async (req: Request, res: Response): Promise<void> => {
+export const completeActivity = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const { id } = req.params;
 
