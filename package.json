@@ -16,13 +16,11 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@supabase/auth-helpers-react": "^0.15.0",
     "@supabase/supabase-js": "^2.99.0",
     "@types/pg": "^8.18.0",
     "bcryptjs": "^3.0.3",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
-    "csurf": "^1.11.0",
     "dotenv": "^17.3.1",
     "express": "^5.2.1",
     "express-rate-limit": "^8.3.1",
@@ -51,9 +49,14 @@
     "@types/node": "^25.4.0",
     "@types/swagger-jsdoc": "^6.0.4",
     "@types/swagger-ui-express": "^4.1.8",
-    "@types/winston": "^2.4.4",
     "nodemon": "^3.1.14",
     "ts-node": "^10.9.2",
     "typescript": "^5.9.3"
+  },
+  "overrides": {
+    "lodash.isequal": "npm:lodash@^4.17.21",
+    "lodash.get": "npm:lodash@^4.17.21",
+    "inflight": "^1.0.6",
+    "glob": "^13.0.0"
   }
 }
