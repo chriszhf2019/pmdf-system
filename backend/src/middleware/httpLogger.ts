@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
-import { httpLogger } from '../config/logger';
+import winston from 'winston';
 
 export const httpLogger = (req: Request, res: Response, next: NextFunction) => {
   const startTime = Date.now();
@@ -9,7 +9,7 @@ export const httpLogger = (req: Request, res: Response, next: NextFunction) => {
     const { method, originalUrl, ip } = req;
     const { statusCode } = res;
 
-    httpLogger.info({
+    winston.info({
       method,
       url: originalUrl,
       status: statusCode,
